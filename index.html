@@ -1,0 +1,571 @@
+import { useState, useEffect, useCallback } from "react";
+
+const PROJECTS = [
+  {id:1,titulo:"Vacunas autógenas",desc:"Vacunas a la medida de cada granja para reducir mortalidad, enfermedad y uso de antibióticos.",nis:"Salud",negocio:"Alura",lidComercial:"Juan Pedro Fernández",lidTecnico:"Harold Durango",eco:"IOWA State University, Edgar Diaz (Anitox), Jorge T"},
+  {id:2,titulo:"Bacteriófagos",desc:"Bacteriófagos personalizados por cliente como alternativa de precisión para reducir antibióticos.",nis:"Salud",negocio:"Alura",lidComercial:"Juan Pedro Fernández",lidTecnico:"Jorge Bardales",eco:"SIWA"},
+  {id:3,titulo:"Autopista del agua",desc:"Sistema integral de atención en granja a través del agua con dosificación en sitio.",nis:"Salud",negocio:"AFA",lidComercial:"Camilo Mejia",lidTecnico:"No asignado",eco:"Sento"},
+  {id:4,titulo:"Toll manufacturing",desc:"Capacidades de manufactura de aditivos fuera de Colombia para mayor rentabilidad.",nis:"Inocuidad",negocio:"Premex Ecuador",lidComercial:"Sebastián Velez",lidTecnico:"Beatriz Madrigal",eco:""},
+  {id:5,titulo:"Microbiología rápida",desc:"Diagnóstico microbiológico en menos de una hora en granja para acelerar respuesta sanitaria.",nis:"Salud",negocio:"Alura",lidComercial:"Juan Pedro Fernández",lidTecnico:"Diana Rey / Laura Cristancho",eco:"Hypercell Tech"},
+  {id:6,titulo:"Granja experimental ganadería",desc:"Capacidades de experimentación en ganadería para generar evidencia y ventajas competitivas.",nis:"Múltiple",negocio:"Science Hub",lidComercial:"Javier Chica",lidTecnico:"Sin asignación",eco:"Granja Tarso"},
+  {id:7,titulo:"Nursing inteligente",desc:"Plataforma de servicio para preiniciadores para mejorar acompañamiento técnico y valor.",nis:"Múltiple",negocio:"Science Hub",lidComercial:"Javier Chica",lidTecnico:"Juliana Villegas",eco:""},
+  {id:8,titulo:"Granja experimental preiniciadores",desc:"Infraestructura de experimentación en preiniciadores para acelerar validaciones.",nis:"Múltiple",negocio:"Science Hub",lidComercial:"Javier Chica",lidTecnico:"Juliana Villegas",eco:""},
+  {id:9,titulo:"Independencia NIRS",desc:"Sistema autónomo de curvas NIR para ganar flexibilidad y reducir dependencia del proveedor.",nis:"Nutrición",negocio:"Science Hub",lidComercial:"Javier Chica",lidTecnico:"Edwin / Jenifer",eco:""},
+  {id:10,titulo:"Agente nutricional CTC",desc:"Agente de IA para potenciar al equipo técnico comercial hacia formulación autónoma y escalable.",nis:"Nutrición",negocio:"Science Hub",lidComercial:"Javier Chica",lidTecnico:"Elisa Uribe",eco:"Asimetrix"},
+  {id:11,titulo:"Digital Twins Aliar",desc:"Gemelo digital de Aliar para simular, predecir y optimizar la productividad del sistema.",nis:"Múltiple",negocio:"Premex Allius",lidComercial:"Diego Sierra",lidTecnico:"",eco:"Asimetrix"},
+  {id:12,titulo:"Mascotas (Grupo Bios)",desc:"Propuesta de valor para el segmento de mascotas de Grupo Bios como oportunidad estratégica.",nis:"Múltiple",negocio:"Premex Allius",lidComercial:"Diego Sierra",lidTecnico:"",eco:""},
+  {id:13,titulo:"Pigmentos",desc:"Propuesta distintiva en pigmentos apalancada en conocimiento y datos, iniciando con pigmentación líquida.",nis:"Nutrición",negocio:"Okuo",lidComercial:"Camilo Mejia",lidTecnico:"",eco:"Premex Ecuador"},
+  {id:14,titulo:"Zima - Enzimas",desc:"Evaluación de oportunidad en enzimas para definir apuesta competitiva.",nis:"Nutrición",negocio:"AFA",lidComercial:"Camilo Mejia",lidTecnico:"Milena",eco:""},
+  {id:15,titulo:"Pertinent - Pesticidas",desc:"Desarrollo de mercado para pesticidas naturales en producción avícola y porcícola.",nis:"Salud",negocio:"Iluma",lidComercial:"Juan Pedro Fernández",lidTecnico:"Paula Barngrover",eco:""},
+  {id:16,titulo:"Plasma bovinos",desc:"Reemplazo nutricional para plasma en etapas tempranas de producción.",nis:"Nutrición",negocio:"Premex",lidComercial:"Paula Barngrover",lidTecnico:"Javier Chica",eco:""},
+  {id:17,titulo:"Reemplazo formaldehído",desc:"Alternativa al formaldehído para anticipar restricciones regulatorias.",nis:"Inocuidad",negocio:"Okuo / Anitox",lidComercial:"No asignado",lidTecnico:"No asignado",eco:""},
+  {id:18,titulo:"Grasas de sobrepaso",desc:"Capturar valor del mercado de grasas de sobrepaso.",nis:"Nutrición",negocio:"Premex",lidComercial:"Juan David Fernández",lidTecnico:"",eco:"Fernando Davalos"},
+  {id:19,titulo:"Metionina / Lisina / Colina sobrepaso",desc:"Propuesta en aminoácidos de sobrepaso apalancada en tecnología de Grascal.",nis:"Nutrición",negocio:"Premex",lidComercial:"No asignado",lidTecnico:"No asignado",eco:""},
+];
+
+const OTRAS = [
+  {id:"o1",titulo:"Certificación HACCP",negocio:"Premex CAM",desc:"Certificación de inocuidad alimentaria para fortalecer la posición competitiva en mercados exigentes."},
+  {id:"o2",titulo:"Maquila Ecuador",negocio:"Okuo",desc:"Desarrollo de capacidad de maquila en Ecuador para ampliar el alcance operativo de Okuo."},
+  {id:"o3",titulo:"BlueSensor Ecuador",negocio:"Premex Ecuador",desc:"Expansión de la tecnología BlueSensor al mercado ecuatoriano para monitoreo y trazabilidad."},
+  {id:"o4",titulo:"Insylo",negocio:"Asimetrix",desc:"Exploración de Insylo para gestión inteligente de silos y materias primas."},
+  {id:"o5",titulo:"Granja experimental acuacultura",negocio:"Premex Perú",desc:"Capacidades experimentales en acuacultura para generar evidencia y explorar oportunidades."},
+  {id:"o6",titulo:"Productos ganadería",negocio:"Ganadería",desc:"Desarrollar gluconeogénicos de buena palatabilidad, saborizantes, secuestrantes de amargos, y mejorar la peletización de la grasa de sobrepaso."},
+];
+
+const EMERGING = [
+  {id:"e1",titulo:"Fertilidad en hembras productivas",negocio:"Múltiple",fecha:"Mayo 2026",desc:"A nivel global, mejorar los indicadores de fertilidad en gallinas y reducir los días abiertos en ganadería es una conversación cada vez más relevante. Nutrientes como la colina y los ácidos grasos necesitan mayor eficacia demostrada.",pregunta:"¿Deberíamos iniciar exploración en granjas con foco en fertilidad y suplementación estratégica?"},
+  {id:"e2",titulo:"Modelos de delivery para nutrientes y aditivos",negocio:"Múltiple",fecha:"Mayo 2026",desc:"Es tan importante lo que se ingiere como la forma en que se entrega y donde se absorbe. Contar con diferentes sistemas de delivery — encapsulación, liberación sostenida, vía agua, vía alimento — será fundamental para maximizar la eficiencia nutricional.",pregunta:"¿Qué modelos de delivery deberíamos priorizar y con qué negocios conectan mejor?"},
+];
+
+const DEFAULT_ESTADOS = {
+  "Vacunas autógenas":"Exploración","Bacteriófagos":"Validación técnica","Autopista del agua":"Piloto / Pruebas",
+  "Toll manufacturing":"Estructuración","Microbiología rápida":"Piloto / Pruebas","Granja experimental ganadería":"Exploración",
+  "Nursing inteligente":"Estructuración","Granja experimental preiniciadores":"Estructuración","Independencia NIRS":"Validación técnica",
+  "Agente nutricional CTC":"Estructuración","Digital Twins Aliar":"Estructuración","Mascotas (Grupo Bios)":"Exploración",
+  "Pigmentos":"Piloto / Pruebas","Zima - Enzimas":"Estructuración","Pertinent - Pesticidas":"Validación técnica",
+  "Plasma bovinos":"Exploración","Reemplazo formaldehído":"Exploración","Grasas de sobrepaso":"Exploración",
+  "Metionina / Lisina / Colina sobrepaso":"Exploración"
+};
+
+const SEED_FICHAS = {
+  "Vacunas autógenas":{tit:"Vacunas Autógenas",nis:"Salud",neg:"Alura",tec:"Harold Durango",com:"Juan Pedro Fernández",resp:"Juan Pedro Fernández",eco:"IOWA State University, Edgar Diaz (Anitox), Jorge T",desc:"Vacunas personalizadas a partir de muestras de cada granja para reducir antibióticos y mortalidad.",pierde:"Cedemos el mercado de alternativas a antibióticos a multinacionales en el momento más crítico.",gana:"Capacidad propia con márgenes tipo farma y alta intimidad con el cliente.",ganador:"Comercializar en al menos una granja porcícola con evidencia de reducción de mortalidad en 18 meses.",si:"Desarrollamos capacidad de producción con alianza con IOWA State, Edgar Diaz y Anitox.",ent:"Que el productor adopte la vacuna y reduzca mortalidad y antibióticos de forma medible.",val:"Mortalidad por lote, reducción en antibióticos y adopción en granjas piloto.",notas:"Arrancar con porcicultura por mayor control de datos.",dec:"",rev:"",estado:"Exploración",hitos:[{done:false,txt:"",date:""}]},
+  "Bacteriófagos":{tit:"Bacteriófagos",nis:"Salud",neg:"Alura",tec:"Jorge Bardales",com:"Juan Pedro Fernández",resp:"Juan Pedro Fernández",eco:"SIWA (Bioworks)",desc:"Bacteriófagos personalizados por cliente para reducir antibióticos con respaldo de Siwa.",pierde:"Alura pierde la solución más precisa en salud animal.",gana:"Capacidad diferencial en fagos personalizados que fortalece la propuesta de salud de precisión.",ganador:"Fagos para al menos un cliente con evidencia de reducción de carga bacteriana en 24 meses.",si:"Desarrollamos junto a Siwa el know-how de estabilización y escalabilidad.",ent:"Que los productores adopten fagos como alternativa real a antibióticos.",val:"Reducción de carga bacteriana, mortalidad y antibióticos en granjas piloto.",notas:"Siwa Bioworks es el socio tecnológico clave.",dec:"",rev:"",estado:"Validación técnica",hitos:[{done:false,txt:"",date:""}]},
+  "Autopista del agua":{tit:"Autopista del Agua",nis:"Salud",neg:"AFA",tec:"No asignado",com:"Camilo Mejia",resp:"Camilo Mejia",eco:"Sento",desc:"Sistema integral de diagnóstico, dispensadores y delivery vía SENTO para reducir respuesta sanitaria de semanas a horas.",pierde:"AFA permanece como vendedor de productos, no como solucionador integral.",gana:"Transforma a AFA en operador integral de salud en granja con datos en tiempo real.",ganador:"Modelo completo en al menos 3 granjas piloto con reducción del tiempo de respuesta en 18 meses.",si:"Implementamos el sistema completo con diagnóstico, dispensadores y delivery SENTO.",ent:"Que el productor reduzca el tiempo de respuesta y perciba a AFA como socio integral.",val:"Tiempo de respuesta (días), mortalidad y retención de clientes piloto.",notas:"Riesgo: coordinación logística y adopción del dispensador.",dec:"",rev:"",estado:"Piloto / Pruebas",hitos:[{done:false,txt:"",date:""}]},
+  "Toll manufacturing":{tit:"Toll Manufacturing",nis:"Inocuidad",neg:"Premex Ecuador",tec:"Beatriz Madrigal",com:"Sebastián Velez",resp:"Sebastián Velez",eco:"",desc:"Manufactura de aditivos fuera de Colombia para reducir riesgos de suministro y mejorar márgenes.",pierde:"Dependencia de cadena frágil con riesgos cambiarios y logísticos.",gana:"Manufactura local reduce costos y habilita a Premex como jugador local.",ganador:"Una línea de manufactura fuera de Colombia con costos por debajo del modelo actual en 24 meses.",si:"Desarrollamos manufactura local en Ecuador con un socio estratégico.",ent:"Que Premex Ecuador mejore márgenes y reduzca tiempos de entrega.",val:"Costo por tonelada producida vs. importada y margen bruto.",notas:"Alta dependencia regulatoria en Ecuador.",dec:"",rev:"",estado:"Estructuración",hitos:[{done:false,txt:"",date:""}]},
+  "Microbiología rápida":{tit:"Microbiología Rápida",nis:"Salud",neg:"Alura",tec:"Diana Rey / Laura Cristancho",com:"Juan Pedro Fernández",resp:"Juan Pedro Fernández",eco:"Hypercell Tech",desc:"Diagnóstico microbiológico en menos de una hora en granja.",pierde:"Alura pierde la oportunidad de convertir el dato en acción en tiempo real.",gana:"Posiciona a Alura como el único actor capaz de diagnosticar en menos de una hora en campo.",ganador:"Sistema en al menos 5 granjas con reducción del tiempo de respuesta en 18 meses.",si:"Desplegamos Hypercell Tech con protocolos integrados al proceso de Alura.",ent:"Que el productor reduzca el tiempo entre detección y acción sanitaria.",val:"Tiempo de diagnóstico (horas), mortalidad y NPS.",notas:"Reto: calibración del sistema para condiciones locales.",dec:"",rev:"",estado:"Piloto / Pruebas",hitos:[{done:false,txt:"",date:""}]},
+  "Granja experimental ganadería":{tit:"Granja Experimental Ganadería",nis:"Múltiple",neg:"Science Hub",tec:"Sin asignación",com:"Javier Chica",resp:"Javier Chica",eco:"Granja Tarso",desc:"Experimentación en ganadería para generar evidencia científica propia en el segmento bovino.",pierde:"ILUMA depende de datos de terceros y cede la generación de evidencia diferencial.",gana:"Science Hub se convierte en referente científico del sector bovino.",ganador:"Granja Tarso operativa con al menos 2 ensayos en el primer año.",si:"Desarrollamos capacidades en Granja Tarso con un líder técnico asignado.",ent:"Que Science Hub genere evidencia que fortalezca propuestas comerciales.",val:"Ensayos completados y uso de datos en propuestas ganadas.",notas:"No tiene líder técnico asignado — es el gap más crítico.",dec:"",rev:"",estado:"Exploración",hitos:[{done:false,txt:"",date:""}]},
+  "Nursing inteligente":{tit:"Nursing Inteligente",nis:"Múltiple",neg:"Science Hub",tec:"Juliana Villegas",com:"Javier Chica",resp:"Javier Chica",eco:"",desc:"Plataforma de servicio para preiniciadores con acompañamiento técnico intensivo y datos de campo.",pierde:"Los preiniciadores compiten por precio y se pierde intimidad en la etapa más rentable.",gana:"Transforma la venta en plataforma de alto valor y genera datos propios de campo.",ganador:"Nursing en al menos 10 clientes con NPS superior al 80% en el primer año.",si:"Desarrollamos la plataforma con protocolos estandarizados y captura de datos.",ent:"Que el cliente perciba valor diferencial y pague prima por el acompañamiento.",val:"Indicadores productivos, NPS y retención.",notas:"Reto: estandarización del protocolo y captura sistemática de datos.",dec:"",rev:"",estado:"Estructuración",hitos:[{done:false,txt:"",date:""}]},
+  "Granja experimental preiniciadores":{tit:"Granja Experimental Preiniciadores",nis:"Múltiple",neg:"Science Hub",tec:"Juliana Villegas",com:"Javier Chica",resp:"Javier Chica",eco:"",desc:"Infraestructura experimental en preiniciadores para generar evidencia y respaldar el Nursing Inteligente.",pierde:"Premex compite sin evidencia propia y el Nursing pierde su soporte científico.",gana:"Science Hub genera evidencia diferencial en la etapa más estratégica de Premex.",ganador:"Granja operativa con al menos 2 ensayos en el primer año que respaldan el Nursing Inteligente.",si:"Montamos la granja aprovechando el conocimiento en otras etapas del ciclo.",ent:"Que Science Hub genere evidencia propia que acelere validaciones.",val:"Ensayos completados y uso de datos en el Nursing Inteligente.",notas:"Coordinar con Nursing desde el inicio para datos comparables.",dec:"",rev:"",estado:"Estructuración",hitos:[{done:false,txt:"",date:""}]},
+  "Independencia NIRS":{tit:"Independencia NIRS",nis:"Nutrición",neg:"Science Hub",tec:"Edwin / Jenifer",com:"Javier Chica",resp:"Javier Chica",eco:"",desc:"Sistema autónomo de curvas NIR propio para eliminar dependencia del proveedor actual.",pierde:"Vulnerabilidad tecnológica y costos crecientes en un activo crítico.",gana:"Independencia, menores costos y mayor precisión en formulación.",ganador:"Curvas NIR validadas con precisión comparable al sistema actual en 18 meses.",si:"Desarrollamos curvas con Edwin y Jenifer con base de datos de materias primas locales.",ent:"Que Science Hub opere con independencia y mayor precisión a menor costo.",val:"Precisión (R²), costo por análisis y tiempo de validación.",notas:"Reto: construir base de datos robusta para calibrar.",dec:"",rev:"",estado:"Validación técnica",hitos:[{done:false,txt:"",date:""}]},
+  "Agente nutricional CTC":{tit:"Agente Nutricional CTC",nis:"Nutrición",neg:"Science Hub",tec:"Elisa Uribe",com:"Javier Chica",resp:"Javier Chica",eco:"Asimetrix",desc:"Agente de IA para formulación autónoma del equipo técnico comercial de Premex.",pierde:"El CTC sigue limitado con conocimiento tácito concentrado en pocas personas.",gana:"Conocimiento tácito convertido en activo escalable con IA de precisión.",ganador:"Agente en el 50% de formulaciones diarias con reducción de tiempo en 12 meses.",si:"Desarrollamos el agente con Asimetrix usando datos y conocimiento del CTC.",ent:"Que el equipo adopte el agente como herramienta diaria.",val:"Tasa de adopción, tiempo de formulación y NPS interno.",notas:"Reto: captura del conocimiento tácito para entrenar el agente.",dec:"",rev:"",estado:"Estructuración",hitos:[{done:false,txt:"",date:""}]},
+  "Digital Twins Aliar":{tit:"Digital Twins Aliar",nis:"Múltiple",neg:"Premex Allius",tec:"",com:"Diego Sierra",resp:"Diego Sierra",eco:"Asimetrix",desc:"Gemelo digital de Aliar para simular, predecir y optimizar la productividad.",pierde:"Se pierde la oportunidad de construir capacidad predictiva con el cliente más importante.",gana:"Posiciona a Premex Allius como el socio más avanzado tecnológicamente.",ganador:"Gemelo simulando al menos 3 variables críticas con predicciones validadas en 18 meses.",si:"Desarrollamos el gemelo con Asimetrix integrando datos de Aliar.",ent:"Que Aliar adopte el gemelo como herramienta de decisión.",val:"Precisión predictiva y valor percibido en la relación.",notas:"No hay líder técnico asignado por ILUMA — gap urgente.",dec:"",rev:"",estado:"Estructuración",hitos:[{done:false,txt:"",date:""}]},
+  "Mascotas (Grupo Bios)":{tit:"Mascotas (Grupo Bios)",nis:"Múltiple",neg:"Premex Allius",tec:"",com:"Diego Sierra",resp:"Diego Sierra",eco:"",desc:"Propuesta de valor para mascotas de Grupo Bios en un mercado de alto crecimiento.",pierde:"Vacío en la relación con el cliente más estratégico en un momento de transformación.",gana:"Fortalece la dependencia estratégica de Bios y amplía el alcance de las plataformas NIS.",ganador:"Propuesta concreta con al menos un piloto activo en 12 meses.",si:"Desarrollamos propuesta para mascotas aprovechando capacidades NIS existentes.",ent:"Que Bios adopte a Premex Allius como socio en mascotas.",val:"Propuesta aceptada e inicio de al menos un piloto.",notas:"Primera decisión: ¿mascotas está dentro del juego de ILUMA?",dec:"",rev:"",estado:"Exploración",hitos:[{done:false,txt:"",date:""}]},
+  "Pigmentos":{tit:"Pigmentex",nis:"Nutrición",neg:"Okuo",tec:"No asignado",com:"Camilo Mejia",resp:"Camilo Mejia",eco:"Premex Ecuador",desc:"Propuesta integral para pollo pigmentado con Smart Delivery, Smart Storage, Farm Pigmentex, Smart Plant y Analytics.",pierde:"Nutrexcol (~$20B COP ventas 2023) crece sin competidor que dispute desde el valor.",gana:"Okuo como referente de pigmentación inteligente con trazabilidad de toda la cadena.",ganador:"Un productor con integración vertical adopta Pigmentex reemplazando Nutrexcol en 18 meses.",si:"Desplegamos Pigmentex con Smart Delivery en un productor piloto con las 3 etapas instrumentadas.",ent:"Que el cliente obtenga pigmentación más consistente y pague prima por el servicio de datos.",val:"Consistencia por lote vs. Nutrexcol, reducción de rechazos y NPS del piloto.",notas:"95% del pigmento en México se vende en formato líquido — ese es el insight diferenciador.",dec:"",rev:"",estado:"Piloto / Pruebas",hitos:[{done:false,txt:"Definir productor piloto",date:""},{done:false,txt:"Validar pigmento líquido y Smart Delivery",date:""},{done:false,txt:"Diseñar protocolo de las 3 etapas",date:""},{done:false,txt:"Presentar Pigmentex al piloto",date:""}]},
+};
+
+const NIS_KEY = {Salud:"S",Nutrición:"N",Inocuidad:"I",Múltiple:"M","Por definir":"M"};
+const EC = {"Exploración":"#888780","Validación técnica":"#2b7de9","Piloto / Pruebas":"#d97706","Estructuración":"#7c6df8","Lanzamiento":"#1D9E75","Pausado":"#dc2626"};
+const DC = {"Avanzar":"#1D9E75","Revisar condiciones":"#d97706","Explorar más":"#7c6df8","Pausar":"#dc2626"};
+const DB = {"Avanzar":"#E1F5EE","Revisar condiciones":"#FAEEDA","Explorar más":"#EEEDFE","Pausar":"#FCEBEB"};
+const DT = {"Avanzar":"#085041","Revisar condiciones":"#633806","Explorar más":"#3C3489","Pausar":"#791F1F"};
+const BL = ["Impacto estratégico","Viabilidad técnica","Velocidad al mercado","Nivel de riesgo"];
+const EO = ["Exploración","Validación técnica","Piloto / Pruebas","Estructuración","Lanzamiento"];
+const RZ = {"Avanzar":"Combinación sólida de impacto, viabilidad y velocidad. Momento de acelerar recursos.","Revisar condiciones":"Potencial alto pero con dimensiones débiles. Define qué condición mejorar y en qué plazo.","Pausar":"Condiciones no favorables. Documenta razones y qué tendría que cambiar para retomar.","Explorar más":"Etapa temprana con incertidumbre. Reduce riesgo con hipótesis de aprendizaje pequeñas."};
+
+const gd = s => s>=4?"Avanzar":s>=3?"Revisar condiciones":s>=2?"Explorar más":"Pausar";
+const bc = v => v>=4?"#1D9E75":v>=3?"#d97706":"#E24B4A";
+const ef = () => ({desc:"",nis:"",neg:"",tec:"",com:"",eco:"",resp:"",si:"",ent:"",val:"",pierde:"",gana:"",ganador:"",notas:"",dec:"",rev:"",estado:"Exploración",hitos:[{done:false,txt:"",date:""}]});
+
+const S = {
+  app:{fontFamily:"'DM Sans',system-ui,sans-serif",background:"#F7F6F2",minHeight:"100vh",fontSize:14,color:"#1A1A18"},
+  hdr:{background:"#fff",borderBottom:"1px solid rgba(0,0,0,0.07)",padding:"0 20px",height:52,display:"flex",alignItems:"center",justifyContent:"space-between",position:"sticky",top:0,zIndex:200,gap:12},
+  logo:{width:28,height:28,background:"#1A1A18",borderRadius:6,display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:700,color:"white"},
+  tabs:{display:"flex",gap:2,background:"#F1EFE8",borderRadius:10,padding:3},
+  tab:a=>({fontFamily:"inherit",fontSize:12,fontWeight:500,padding:"5px 12px",borderRadius:8,border:"none",background:a?"#fff":"transparent",color:a?"#1A1A18":"#6B6B67",cursor:"pointer",boxShadow:a?"0 1px 3px rgba(0,0,0,0.08)":"none",whiteSpace:"nowrap"}),
+  main:{maxWidth:1120,margin:"0 auto",padding:"20px 16px"},
+  card:h=>({background:"#fff",border:`1px solid ${h?"rgba(0,0,0,0.13)":"rgba(0,0,0,0.07)"}`,borderRadius:14,padding:"14px 16px",cursor:"pointer",transform:h?"translateY(-1px)":"none",boxShadow:h?"0 2px 12px rgba(0,0,0,0.06)":"none",transition:"all 0.15s"}),
+  tag:t=>{const m={S:{bg:"#E1F5EE",c:"#085041"},N:{bg:"#E6F1FB",c:"#0C447C"},I:{bg:"#FAEEDA",c:"#633806"},M:{bg:"#EEEDFE",c:"#3C3489"},neg:{bg:"#F1EFE8",c:"#444441"}};const r=m[t]||m.neg;return{fontSize:10,padding:"2px 8px",borderRadius:20,fontWeight:600,background:r.bg,color:r.c,whiteSpace:"nowrap"};},
+  badge:d=>({fontSize:11,fontWeight:600,padding:"3px 10px",borderRadius:20,background:DB[d]||"#eee",color:DT[d]||"#333",display:"inline-block"}),
+  inp:{fontFamily:"inherit",fontSize:12,padding:"6px 9px",border:"1px solid rgba(0,0,0,0.08)",borderRadius:8,background:"#fff",color:"#1A1A18",outline:"none",width:"100%"},
+  ta:{fontFamily:"inherit",fontSize:12,padding:"6px 9px",border:"1px solid rgba(0,0,0,0.08)",borderRadius:8,background:"#fff",color:"#1A1A18",outline:"none",width:"100%",resize:"none",lineHeight:1.5},
+  sel:{fontFamily:"inherit",fontSize:12,padding:"6px 9px",border:"1px solid rgba(0,0,0,0.08)",borderRadius:8,background:"#fff",color:"#1A1A18",outline:"none",cursor:"pointer",width:"100%"},
+  btn:p=>({fontFamily:"inherit",fontSize:12,fontWeight:500,padding:"6px 14px",borderRadius:8,border:p?"none":"1px solid rgba(0,0,0,0.13)",background:p?"#1A1A18":"transparent",color:p?"#fff":"#1A1A18",cursor:"pointer",whiteSpace:"nowrap"}),
+  sc:{background:"#fff",border:"1px solid rgba(0,0,0,0.07)",borderRadius:10,padding:"9px 14px",minWidth:78},
+};
+
+function FS({label}){return <div style={{gridColumn:"1/-1",fontSize:10,fontWeight:700,color:"#A8A8A4",textTransform:"uppercase",letterSpacing:"0.08em",paddingBottom:5,borderBottom:"1px solid rgba(0,0,0,0.07)",marginTop:3}}>{label}</div>;}
+function FF({label,children,full}){return <div style={{gridColumn:full?"1/-1":"auto",display:"flex",flexDirection:"column",gap:3}}><span style={{fontSize:10,fontWeight:700,color:"#A8A8A4",textTransform:"uppercase",letterSpacing:"0.06em"}}>{label}</span>{children}</div>;}
+function Div(){return <div style={{gridColumn:"1/-1",borderTop:"1px solid rgba(0,0,0,0.07)"}}></div>;}
+function OB(){return <span style={{fontSize:9,background:"#F1EFE8",color:"#A8A8A4",padding:"1px 5px",borderRadius:4,marginLeft:4,fontWeight:400}}>opcional</span>;}
+
+export default function App() {
+  const [view,setView] = useState("tablero");
+  const [mTab,setMTab] = useState("eval");
+  const [tTab,setTTab] = useState("tarjetas");
+  const [scores,setScores] = useState({});
+  const [fichas,setFichas] = useState(SEED_FICHAS);
+  const [estados,setEstados] = useState({...DEFAULT_ESTADOS});
+  const [otras,setOtras] = useState(OTRAS);
+  const [editOtra,setEditOtra] = useState(null);
+  const [loaded,setLoaded] = useState(false);
+  const [sync,setSync] = useState("ok");
+  const [ts,setTs] = useState(""); const [tn,setTn] = useState(""); const [te,setTe] = useState(""); const [tg,setTg] = useState("");
+  const [rs,setRs] = useState(""); const [rn,setRn] = useState(""); const [re,setRe] = useState("");
+  const [mProj,setMProj] = useState("");
+  const [sliders,setSliders] = useState([3,3,3,3]);
+  const [mRes,setMRes] = useState(null);
+  const [mHist,setMHist] = useState([]);
+  const [fProj,setFProj] = useState("");
+  const [fData,setFData] = useState(ef());
+  const [saved,setSaved] = useState(false);
+  const [modal,setModal] = useState(null);
+  const [expRow,setExpRow] = useState(null);
+  const [hovCard,setHovCard] = useState(null);
+  const [tip,setTip] = useState(null);
+  const [expIssue,setExpIssue] = useState(null);
+  const [issues,setIssues] = useState(EMERGING);
+  const [newIssue,setNewIssue] = useState(false);
+  const [niData,setNiData] = useState({titulo:"",negocio:"Múltiple",desc:"",pregunta:""});
+
+  useEffect(()=>{
+    (async()=>{
+      try {
+        const r = await window.storage.get("iluma-state",true);
+        if(r?.value){
+          const s = JSON.parse(r.value);
+          if(s.scores) setScores(s.scores);
+          if(s.fichas) setFichas({...SEED_FICHAS,...s.fichas});
+          if(s.estados) setEstados({...DEFAULT_ESTADOS,...s.estados});
+          if(s.issues) setIssues(s.issues);
+          // Para otras: siempre usamos OTRAS como base, solo preservamos descripciones editadas
+          if(s.otras){
+            setOtras(OTRAS.map(o=>{
+              const f=s.otras.find(x=>x.id===o.id);
+              return f?{...o,desc:f.desc}:o;
+            }));
+          }
+        }
+      } catch(e){ console.log("storage error",e); }
+      setLoaded(true);
+    })();
+  },[]);
+
+  const saveAll = useCallback(async(ns,nf,ne,no,ni)=>{
+    setSync("saving");
+    try{
+      await window.storage.set("iluma-state",JSON.stringify({scores:ns,fichas:nf,estados:ne,otras:no,issues:ni}),true);
+      setSync("ok");
+    } catch(e){ setSync("error"); }
+  },[]);
+
+  const gm = p => { const f=fichas[p.titulo]; if(!f) return p; return{...p,titulo:f.tit?.trim()||p.titulo,desc:f.desc?.trim()||p.desc,nis:f.nis||p.nis,negocio:f.neg||p.negocio,lidTecnico:f.tec??p.lidTecnico,lidComercial:f.com??p.lidComercial,eco:f.eco??p.eco}; };
+  const ge = t => estados[t]||DEFAULT_ESTADOS[t]||"Exploración";
+  const fp = (s,n,e,g) => { const q=s.toLowerCase(); return PROJECTS.filter(p=>{ const m=gm(p),est=ge(p.titulo); return(!q||[m.titulo,m.negocio,m.lidComercial||"",m.lidTecnico||""].join(" ").toLowerCase().includes(q))&&(!n||m.nis===n)&&(!e||est===e)&&(!g||m.negocio.includes(g)); }); };
+
+  const evaluar = () => {
+    if(!mProj) return;
+    const score=parseFloat((sliders.reduce((a,b)=>a+b,0)/4).toFixed(1)), dec=gd(score);
+    const ns={...scores,[mProj]:score,[mProj+"_v"]:sliders,[mProj+"_vals"]:sliders};
+    setScores(ns); setMRes({nom:mProj,score,dec,vals:sliders});
+    setMHist(h=>[{nom:mProj,score,dec,vals:sliders},...h]);
+    saveAll(ns,fichas,estados,otras,issues);
+  };
+
+  const guardar = async () => {
+    if(!fProj) return;
+    const nf={...fichas,[fProj]:fData}, ne={...estados,[fProj]:fData.estado};
+    setFichas(nf); setEstados(ne);
+    await saveAll(scores,nf,ne,otras,issues);
+    setSaved(true); setTimeout(()=>setSaved(false),2500);
+  };
+
+  const loadF = t => {
+    setFProj(t);
+    if(!t){ setFData(ef()); return; }
+    const sv=fichas[t], def=PROJECTS.find(p=>p.titulo===t)||{};
+    setFData(sv?{...sv}:{...ef(),tit:def.titulo||"",desc:def.desc||"",nis:def.nis||"",neg:def.negocio||"",tec:def.lidTecnico||"",com:def.lidComercial||"",eco:def.eco||"",estado:ge(t)});
+  };
+
+  const pct = () => { const c=["tit","desc","nis","neg","resp","si","ent","val","pierde","gana"]; return Math.round(c.filter(k=>(fData[k]||"").trim()).length/c.length*100); };
+
+  const saveOtra = (id,desc) => {
+    const nu = otras.map(o=>o.id===id?{...o,desc}:o);
+    setOtras(nu);
+    setEditOtra(null);
+    saveAll(scores,fichas,estados,nu,issues);
+  };
+
+  const addIssue = () => {
+    if(!niData.titulo.trim()) return;
+    const ni=[...issues,{...niData,id:`e${Date.now()}`,fecha:new Date().toLocaleDateString("es-CO",{month:"long",year:"numeric"})}];
+    setIssues(ni); setNewIssue(false); setNiData({titulo:"",negocio:"Múltiple",desc:"",pregunta:""});
+    saveAll(scores,fichas,estados,otras,ni);
+  };
+
+  const qd = PROJECTS.map(p=>{ const v=scores[p.titulo+"_v"]||scores[p.titulo+"_vals"]; if(!v||v.length<4) return null; return{titulo:gm(p).titulo,imp:(v[0]+v[2])/2,cmp:(v[3]+(6-v[1]))/2,dec:gd(scores[p.titulo]),score:scores[p.titulo]}; }).filter(Boolean);
+
+  const CSS=`*{box-sizing:border-box}input,textarea,select{box-sizing:border-box}input:focus,textarea:focus,select:focus{border-color:rgba(0,0,0,0.3)!important;outline:none}input[type=range]{accent-color:#1A1A18;cursor:pointer}@keyframes spin{to{transform:rotate(360deg)}}.pb{height:3px;background:#E8E6E0;border-radius:2px;overflow:hidden}.pf{height:100%;background:#1D9E75;border-radius:2px;transition:width .3s}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:10px;font-weight:600;color:#6B6B67;text-transform:uppercase;letter-spacing:.06em;padding:9px 14px;border-bottom:1px solid rgba(0,0,0,.07);background:#F7F6F2}td{padding:11px 14px;border-bottom:1px solid rgba(0,0,0,.07);vertical-align:middle}tr:last-child td{border-bottom:none}.rr:hover td{background:#F1EFE8;cursor:pointer}.bo{background:#F1EFE8;border-radius:4px;height:6px;overflow:hidden;flex:1}.bi{height:100%;border-radius:4px}.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px}.ob{background:#fff;border-radius:18px;width:100%;max-width:600px;max-height:88vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.2)}.ht{font-family:inherit;font-size:11px;padding:5px 8px;border:1px solid rgba(0,0,0,.08);border-radius:8px;background:#fff;color:#1A1A18;flex:1}.hd{font-family:inherit;font-size:11px;padding:5px 8px;border:1px solid rgba(0,0,0,.08);border-radius:8px;background:#fff;color:#1A1A18;width:115px}.bl{background:none;border:none;color:#1D9E75;cursor:pointer;font-family:inherit;font-size:12px;padding:0;text-decoration:underline}`;
+
+  if(!loaded) return <div style={{display:"flex",alignItems:"center",justifyContent:"center",height:"100vh",flexDirection:"column",gap:12,background:"#F7F6F2"}}><div style={{width:24,height:24,border:"2px solid rgba(0,0,0,0.1)",borderTopColor:"#1A1A18",borderRadius:"50%",animation:"spin 0.7s linear infinite"}}></div><div style={{fontSize:13,color:"#6B6B67"}}>Cargando portafolio...</div><style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style></div>;
+
+  const fc=fp(ts,tn,te,tg), fr=fp(rs,rn,re,""), evc=Object.keys(scores).filter(k=>!k.endsWith("_v")&&!k.endsWith("_vals")).length;
+
+  return (
+    <div style={S.app}>
+      <style>{CSS}</style>
+      <div style={S.hdr}>
+        <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <div style={S.logo}>IL</div>
+          <div><div style={{fontSize:14,fontWeight:700,letterSpacing:"-0.02em"}}>ILUMA</div><div style={{fontSize:10,color:"#A8A8A4"}}>Portafolio de Innovación</div></div>
+        </div>
+        <div style={S.tabs}>
+          {["tablero","matriz","ficha","emerging"].map(v=>(
+            <button key={v} style={S.tab(view===v)} onClick={()=>setView(v)}>
+              {v==="tablero"?"Tablero":v==="matriz"?"Matriz de decisión":v==="ficha"?"Ficha de proyecto":"Emerging Issues"}
+            </button>
+          ))}
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:6,fontSize:11,color:sync==="ok"?"#1D9E75":sync==="saving"?"#d97706":"#A8A8A4"}}>
+          <div style={{width:6,height:6,borderRadius:"50%",background:sync==="ok"?"#1D9E75":sync==="saving"?"#d97706":"#A8A8A4"}}></div>
+          {sync==="ok"?"Sincronizado":sync==="saving"?"Guardando...":"Sin conexión"}
+        </div>
+      </div>
+
+      <div style={S.main}>
+
+      {view==="tablero" && (
+        <div>
+          <div style={{display:"flex",gap:3,background:"#F1EFE8",borderRadius:10,padding:3,width:"fit-content",marginBottom:18}}>
+            {["tarjetas","resumen"].map(t=><button key={t} style={S.tab(tTab===t)} onClick={()=>setTTab(t)}>{t==="tarjetas"?"Tarjetas":"Resumen ejecutivo"}</button>)}
+          </div>
+          {tTab==="tarjetas" && (
+            <div>
+              <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:16}}>
+                <input style={{...S.inp,flex:1,minWidth:160}} placeholder="Buscar..." value={ts} onChange={e=>setTs(e.target.value)}/>
+                <select style={{...S.sel,width:160}} value={tn} onChange={e=>setTn(e.target.value)}><option value="">Todas las plataformas</option><option>Salud</option><option>Nutrición</option><option>Inocuidad</option><option>Múltiple</option></select>
+                <select style={{...S.sel,width:160}} value={te} onChange={e=>setTe(e.target.value)}><option value="">Todos los estados</option>{EO.map(x=><option key={x}>{x}</option>)}</select>
+                <select style={{...S.sel,width:160}} value={tg} onChange={e=>setTg(e.target.value)}><option value="">Todos los negocios</option><option>Alura</option><option>AFA</option><option>Premex</option><option>Okuo</option><option>Science Hub</option><option>Iluma</option></select>
+              </div>
+              <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:16}}>
+                <div style={S.sc}><div style={{fontSize:20,fontWeight:300}}>{fc.length}</div><div style={{fontSize:10,color:"#6B6B67",textTransform:"uppercase"}}>Proyectos</div></div>
+                <div style={S.sc}><div style={{fontSize:20,fontWeight:300,color:"#1D9E75"}}>{evc}</div><div style={{fontSize:10,color:"#6B6B67",textTransform:"uppercase"}}>Evaluados</div></div>
+                {EO.filter(x=>fc.some(p=>ge(p.titulo)===x)).map(x=><div key={x} style={S.sc}><div style={{fontSize:20,fontWeight:300,color:EC[x]}}>{fc.filter(p=>ge(p.titulo)===x).length}</div><div style={{fontSize:10,color:"#6B6B67",textTransform:"uppercase"}}>{x}</div></div>)}
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(275px,1fr))",gap:10}}>
+                {fc.map(p=>{ const m=gm(p),est=ge(p.titulo),col=EC[est]||"#888",sc=scores[p.titulo],dec=sc!=null?gd(sc):null,hov=hovCard===p.id; return(
+                  <div key={p.id} style={S.card(hov)} onClick={()=>setModal(p.id)} onMouseEnter={()=>setHovCard(p.id)} onMouseLeave={()=>setHovCard(null)}>
+                    <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:8,marginBottom:8}}>
+                      <div style={{flex:1,minWidth:0}}><div style={{fontSize:13,fontWeight:700,lineHeight:1.3,marginBottom:4}}>{m.titulo}</div><div style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:"#6B6B67"}}><span style={{width:6,height:6,borderRadius:"50%",background:col,flexShrink:0,display:"inline-block"}}></span>{est}</div></div>
+                      <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:4,flexShrink:0}}>
+                        <span style={{fontSize:10,color:"#A8A8A4",padding:"2px 6px",background:"#F1EFE8",borderRadius:6}}>#{String(p.id).padStart(2,"0")}</span>
+                        {dec&&<div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:2}}><span style={{fontSize:18,fontWeight:300,color:DC[dec]}}>{sc.toFixed(1)}</span><span style={{...S.badge(dec),fontSize:9,padding:"2px 6px"}}>{dec}</span></div>}
+                      </div>
+                    </div>
+                    <p style={{fontSize:11,color:"#6B6B67",lineHeight:1.5,marginBottom:9,display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{m.desc}</p>
+                    <div style={{display:"flex",flexWrap:"wrap",gap:4,marginBottom:9}}><span style={S.tag(NIS_KEY[m.nis]||"M")}>{m.nis}</span><span style={S.tag("neg")}>{m.negocio}</span></div>
+                    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:5,borderTop:"1px solid rgba(0,0,0,0.07)",paddingTop:9}}>
+                      <div><div style={{fontSize:9,color:"#A8A8A4",textTransform:"uppercase"}}>Líder comercial</div><div style={{fontSize:11,marginTop:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{m.lidComercial||"—"}</div></div>
+                      <div><div style={{fontSize:9,color:"#A8A8A4",textTransform:"uppercase"}}>Líder técnico</div><div style={{fontSize:11,marginTop:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{m.lidTecnico||"—"}</div></div>
+                    </div>
+                    {m.eco&&<p style={{fontSize:10,color:"#A8A8A4",marginTop:6,fontStyle:"italic"}}>Ecosistema: {m.eco}</p>}
+                    <div style={{borderTop:"1px solid rgba(0,0,0,0.07)",paddingTop:8,marginTop:8,display:"flex",justifyContent:"flex-end"}}>
+                      <button style={S.btn(false)} onClick={ev=>{ev.stopPropagation();setView("ficha");loadF(p.titulo);}}>Ver ficha →</button>
+                    </div>
+                  </div>
+                );})}
+              </div>
+            </div>
+          )}
+          {tTab==="resumen" && (
+            <div>
+              <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}}>
+                <input style={{...S.inp,flex:1,minWidth:160}} placeholder="Buscar..." value={rs} onChange={e=>setRs(e.target.value)}/>
+                <select style={{...S.sel,width:150}} value={rn} onChange={e=>setRn(e.target.value)}><option value="">Todas las plataformas</option><option>Salud</option><option>Nutrición</option><option>Inocuidad</option><option>Múltiple</option></select>
+                <select style={{...S.sel,width:150}} value={re} onChange={e=>setRe(e.target.value)}><option value="">Todos los estados</option>{EO.map(x=><option key={x}>{x}</option>)}</select>
+              </div>
+              <div style={{background:"#fff",border:"1px solid rgba(0,0,0,0.07)",borderRadius:14,overflow:"hidden",marginBottom:24}}>
+                <table><thead><tr><th style={{width:40}}>#</th><th style={{width:"30%"}}>Iniciativa</th><th style={{width:"18%"}}>Negocio</th><th style={{width:"14%"}}>Plataforma</th><th style={{width:"20%"}}>Estado</th><th>Puntaje</th></tr></thead>
+                <tbody>{fr.map(p=>{ const m=gm(p),est=ge(p.titulo),col=EC[est]||"#888",sc=scores[p.titulo],dec=sc!=null?gd(sc):null,exp=expRow===p.id; return[
+                  <tr key={p.id} className="rr" onClick={()=>setExpRow(exp?null:p.id)}>
+                    <td style={{fontSize:11,color:"#A8A8A4"}}>{String(p.id).padStart(2,"0")}</td>
+                    <td style={{fontWeight:700,fontSize:13}}>{m.titulo}</td>
+                    <td style={{fontSize:12,color:"#6B6B67"}}>{m.negocio}</td>
+                    <td><span style={S.tag(NIS_KEY[m.nis]||"M")}>{m.nis}</span></td>
+                    <td><div style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:"#6B6B67"}}><span style={{width:6,height:6,borderRadius:"50%",background:col,flexShrink:0,display:"inline-block"}}></span>{est}</div></td>
+                    <td>{dec?<div style={{display:"flex",alignItems:"center",gap:6}}><span style={{fontSize:15,fontWeight:300,color:DC[dec]}}>{sc.toFixed(1)}</span><span style={{...S.badge(dec),fontSize:10,padding:"2px 7px"}}>{dec}</span></div>:<span style={{fontSize:12,color:"#A8A8A4"}}>—</span>}</td>
+                  </tr>,
+                  exp&&<tr key={`x${p.id}`}><td colSpan={6} style={{padding:0}}><div style={{padding:"14px 18px",background:"#F1EFE8",display:"grid",gridTemplateColumns:"1fr auto",gap:12}}><div><div style={{fontSize:13,fontWeight:700,marginBottom:5}}>{m.titulo}</div><p style={{fontSize:12,color:"#6B6B67",lineHeight:1.6,marginBottom:8}}>{m.desc}</p><div style={{display:"flex",gap:4,flexWrap:"wrap"}}><span style={S.tag(NIS_KEY[m.nis]||"M")}>{m.nis}</span><span style={S.tag("neg")}>{m.negocio}</span></div></div><button style={S.btn(false)} onClick={ev=>{ev.stopPropagation();setView("ficha");loadF(p.titulo);}}>Ver ficha →</button></div></td></tr>
+                ]; })}</tbody></table>
+              </div>
+              <div style={{fontSize:10,fontWeight:700,color:"#A8A8A4",textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:10}}>Otras iniciativas en radar</div>
+              <div style={{background:"#fff",border:"1px solid rgba(0,0,0,0.07)",borderRadius:14,overflow:"hidden"}}>
+                <table><thead><tr><th style={{width:"26%"}}>Iniciativa</th><th style={{width:"16%"}}>Negocio</th><th>Descripción</th><th style={{width:36}}></th></tr></thead>
+                <tbody>{otras.map(o=>{
+                  const editing = editOtra===o.id;
+                  return(
+                    <tr key={o.id}>
+                      <td style={{fontWeight:600,fontSize:12}}>{o.titulo}</td>
+                      <td><span style={S.tag("neg")}>{o.negocio}</span></td>
+                      <td style={{fontSize:11,color:"#6B6B67"}}>
+                        {editing
+                          ? <OtraEdit desc={o.desc} onSave={d=>saveOtra(o.id,d)} onCancel={()=>setEditOtra(null)}/>
+                          : <span style={{lineHeight:1.6}}>{o.desc}</span>
+                        }
+                      </td>
+                      <td style={{textAlign:"center"}}>
+                        {!editing && <button style={{background:"none",border:"none",cursor:"pointer",fontSize:13,color:"#A8A8A4",padding:4}} onClick={()=>setEditOtra(o.id)}>✏️</button>}
+                      </td>
+                    </tr>
+                  );
+                })}</tbody></table>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {view==="matriz" && (
+        <div>
+          <div style={{display:"flex",gap:3,background:"#F1EFE8",borderRadius:10,padding:3,width:"fit-content",marginBottom:18}}>
+            {["eval","cuad"].map(t=><button key={t} style={S.tab(mTab===t)} onClick={()=>setMTab(t)}>{t==="eval"?"Evaluación":"Cuadrante estratégico"}</button>)}
+          </div>
+          {mTab==="eval" && (
+            <div>
+              <div style={{display:"flex",gap:8,marginBottom:16,flexWrap:"wrap"}}>
+                <select style={{...S.sel,flex:1,minWidth:200}} value={mProj} onChange={e=>setMProj(e.target.value)}>
+                  <option value="">Selecciona una iniciativa...</option>
+                  {PROJECTS.map(p=><option key={p.id} value={p.titulo}>{gm(p).titulo}</option>)}
+                </select>
+                <button style={S.btn(true)} onClick={evaluar}>Evaluar</button>
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:10,marginBottom:18}}>
+                {["Impacto estratégico","Viabilidad técnica","Velocidad al mercado","Nivel de riesgo"].map((lbl,i)=>(
+                  <div key={i} style={{background:"#fff",border:"1px solid rgba(0,0,0,0.07)",borderRadius:14,padding:"14px 16px"}}>
+                    <div style={{fontSize:13,fontWeight:700,marginBottom:3}}>{lbl}</div>
+                    <div style={{fontSize:11,color:"#A8A8A4",lineHeight:1.5,marginBottom:12}}>{["¿Fortalece plataformas NIS y ventaja competitiva?","¿Tenemos ciencia y capacidades para desarrollarlo?","¿Qué tan rápido genera valor real?","¿Qué tan controlable es la incertidumbre?"][i]}</div>
+                    <div style={{display:"flex",alignItems:"center",gap:7}}>
+                      <span style={{fontSize:10,color:"#A8A8A4"}}>{["Bajo","Baja","Lenta","Alto"][i]}</span>
+                      <input type="range" min={1} max={5} value={sliders[i]} onChange={e=>{const n=[...sliders];n[i]=+e.target.value;setSliders(n);}} style={{flex:1}}/>
+                      <span style={{fontSize:10,color:"#A8A8A4"}}>{["Alto","Alta","Rápida","Bajo"][i]}</span>
+                      <span style={{fontSize:16,fontWeight:300,minWidth:18,textAlign:"right"}}>{sliders[i]}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {mRes&&(<div style={{background:"#fff",border:"1px solid rgba(0,0,0,0.07)",borderRadius:14,padding:"18px 20px",marginBottom:16}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:14,flexWrap:"wrap",gap:8}}>
+                  <div><div style={{fontSize:16,fontWeight:700,marginBottom:7}}>{mRes.nom}</div><span style={S.badge(mRes.dec)}>{mRes.dec}</span></div>
+                  <div style={{textAlign:"right"}}><div style={{fontSize:32,fontWeight:300,color:DC[mRes.dec]}}>{mRes.score.toFixed(1)}</div><div style={{fontSize:10,color:"#A8A8A4",textTransform:"uppercase"}}>Puntaje / 5.0</div></div>
+                </div>
+                {mRes.vals.map((v,i)=><div key={i} style={{display:"flex",alignItems:"center",gap:10,marginBottom:7}}><span style={{fontSize:11,color:"#6B6B67",width:150,flexShrink:0}}>{BL[i]}</span><div className="bo"><div className="bi" style={{width:`${Math.round(v/5*100)}%`,background:bc(v)}}></div></div><span style={{fontSize:11,fontWeight:600,minWidth:28,textAlign:"right"}}>{v}/5</span></div>)}
+                <div style={{fontSize:12,color:"#6B6B67",marginTop:12,paddingTop:12,borderTop:"1px solid rgba(0,0,0,0.07)",lineHeight:1.7}}>{RZ[mRes.dec]}</div>
+              </div>)}
+              {mHist.length>0&&(<div>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+                  <div style={{fontSize:10,fontWeight:600,color:"#A8A8A4",textTransform:"uppercase"}}>Evaluaciones de esta sesión</div>
+                  <button style={{...S.btn(false),fontSize:11}} onClick={()=>setMHist([])}>Limpiar</button>
+                </div>
+                <div style={{background:"#fff",border:"1px solid rgba(0,0,0,0.07)",borderRadius:14,overflow:"hidden"}}>
+                  <table><thead><tr><th>Iniciativa</th><th>Impacto</th><th>Viabilidad</th><th>Velocidad</th><th>Riesgo</th><th>Score</th><th>Decisión</th></tr></thead>
+                  <tbody>{mHist.map((h,i)=><tr key={i}><td style={{fontWeight:700,fontSize:12}}>{h.nom}</td>{h.vals.map((v,j)=><td key={j} style={{fontSize:12}}>{v}/5</td>)}<td style={{fontWeight:700,color:DC[h.dec]}}>{h.score.toFixed(1)}</td><td><span style={{...S.badge(h.dec),fontSize:10,padding:"2px 8px"}}>{h.dec}</span></td></tr>)}</tbody></table>
+                </div>
+              </div>)}
+            </div>
+          )}
+          {mTab==="cuad" && (
+            <div>
+              {qd.length===0?(<div style={{background:"#fff",border:"1px solid rgba(0,0,0,0.07)",borderRadius:14,padding:"40px 20px",textAlign:"center"}}><div style={{fontSize:13,color:"#A8A8A4",marginBottom:8}}>No hay iniciativas evaluadas aún</div><button style={{...S.btn(true),marginTop:16}} onClick={()=>setMTab("eval")}>Ir a evaluación →</button></div>):(
+                <div>
+                  <div style={{background:"#fff",border:"1px solid rgba(0,0,0,0.07)",borderRadius:14,padding:"20px",marginBottom:12}}>
+                    <div style={{fontSize:11,color:"#6B6B67",marginBottom:16}}><strong>Eje Y (Impacto):</strong> Impacto estratégico + Velocidad &nbsp;·&nbsp; <strong>Eje X (Complejidad):</strong> Riesgo + inverso de Viabilidad</div>
+                    <div style={{position:"relative",width:"100%",paddingBottom:"60%",background:"#F7F6F2",borderRadius:10,overflow:"hidden"}}>
+                      <div style={{position:"absolute",left:0,top:0,width:"50%",height:"50%",background:"#E1F5EE",opacity:0.5}}></div>
+                      <div style={{position:"absolute",right:0,top:0,width:"50%",height:"50%",background:"#FAEEDA",opacity:0.5}}></div>
+                      <div style={{position:"absolute",left:0,bottom:0,width:"50%",height:"50%",background:"#EEEDFE",opacity:0.5}}></div>
+                      <div style={{position:"absolute",right:0,bottom:0,width:"50%",height:"50%",background:"#FCEBEB",opacity:0.5}}></div>
+                      <div style={{position:"absolute",left:"2%",top:"3%",fontSize:10,fontWeight:700,color:"#085041"}}>Atacar ya</div>
+                      <div style={{position:"absolute",right:"2%",top:"3%",fontSize:10,fontWeight:700,color:"#633806",textAlign:"right"}}>Apostar con cuidado</div>
+                      <div style={{position:"absolute",left:"2%",bottom:"3%",fontSize:10,fontWeight:700,color:"#3C3489"}}>Oportunidades rápidas</div>
+                      <div style={{position:"absolute",right:"2%",bottom:"3%",fontSize:10,fontWeight:700,color:"#791F1F",textAlign:"right"}}>Revisar o pausar</div>
+                      <div style={{position:"absolute",left:"50%",top:0,bottom:0,width:1,background:"rgba(0,0,0,0.12)"}}></div>
+                      <div style={{position:"absolute",top:"50%",left:0,right:0,height:1,background:"rgba(0,0,0,0.12)"}}></div>
+                      {qd.map((d,i)=>{ const x=8+((d.cmp-1)/4)*84,y=8+((5-d.imp)/4)*84,isA=tip===i; return(
+                        <div key={i} style={{position:"absolute",left:`${x}%`,top:`${y}%`,transform:"translate(-50%,-50%)",zIndex:isA?10:1}} onMouseEnter={()=>setTip(i)} onMouseLeave={()=>setTip(null)}>
+                          <div style={{width:12,height:12,borderRadius:"50%",background:DC[d.dec]||"#888",border:"2px solid #fff",boxShadow:"0 1px 4px rgba(0,0,0,0.2)",cursor:"pointer"}}></div>
+                          {isA&&<div style={{position:"absolute",bottom:18,left:"50%",transform:"translateX(-50%)",background:"#1A1A18",color:"#fff",borderRadius:8,padding:"6px 10px",fontSize:10,whiteSpace:"nowrap",zIndex:20,minWidth:140,textAlign:"center"}}><div style={{fontWeight:700,marginBottom:2}}>{d.titulo}</div><div style={{color:"#A8A8A4"}}>Impacto: {d.imp.toFixed(1)} · Complejidad: {d.cmp.toFixed(1)}</div><span style={{...S.badge(d.dec),fontSize:9,padding:"1px 6px",marginTop:3,display:"inline-block"}}>{d.dec}</span></div>}
+                        </div>
+                      );})}
+                    </div>
+                  </div>
+                  <div style={{background:"#fff",border:"1px solid rgba(0,0,0,0.07)",borderRadius:14,overflow:"hidden"}}>
+                    <table><thead><tr><th>Iniciativa</th><th>Impacto</th><th>Complejidad</th><th>Decisión</th></tr></thead>
+                    <tbody>{[...qd].sort((a,b)=>b.imp-a.imp).map((d,i)=><tr key={i}><td style={{fontWeight:600,fontSize:12}}>{d.titulo}</td><td style={{fontSize:12}}>{d.imp.toFixed(1)}</td><td style={{fontSize:12}}>{d.cmp.toFixed(1)}</td><td><span style={{...S.badge(d.dec),fontSize:10,padding:"2px 8px"}}>{d.dec}</span></td></tr>)}</tbody></table>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {view==="ficha" && (
+        <div>
+          <div style={{display:"flex",gap:8,marginBottom:13,flexWrap:"wrap"}}>
+            <select style={{...S.sel,flex:1,minWidth:200}} value={fProj} onChange={e=>loadF(e.target.value)}>
+              <option value="">Selecciona proyecto...</option>
+              {PROJECTS.map(p=><option key={p.id} value={p.titulo}>{gm(p).titulo}</option>)}
+            </select>
+            <button style={S.btn(false)} onClick={()=>loadF("")}>+ Nueva</button>
+          </div>
+          <div style={{background:"#fff",border:"1px solid rgba(0,0,0,0.07)",borderRadius:14,overflow:"hidden"}}>
+            <div style={{background:"#F1EFE8",padding:"11px 18px",display:"flex",justifyContent:"space-between",alignItems:"center",borderBottom:"1px solid rgba(0,0,0,0.07)",flexWrap:"wrap",gap:7}}>
+              <span style={{fontSize:13,fontWeight:700}}>Ficha de proyecto</span>
+              <div style={{display:"flex",gap:7,alignItems:"center"}}>
+                <select style={{...S.sel,width:"auto",fontSize:11,padding:"3px 9px",borderRadius:20}} value={fData.estado||"Exploración"} onChange={e=>setFData(f=>({...f,estado:e.target.value}))}>
+                  {["Exploración","Validación técnica","Piloto / Pruebas","Estructuración","Lanzamiento","Pausado"].map(x=><option key={x}>{x}</option>)}
+                </select>
+                <span style={{fontSize:10,color:"#A8A8A4"}}>{new Date().toLocaleDateString("es-CO",{day:"numeric",month:"short",year:"numeric"})}</span>
+              </div>
+            </div>
+            <div style={{padding:"16px 18px",display:"grid",gridTemplateColumns:"1fr 1fr",gap:11}}>
+              <FS label="Identidad"/>
+              <FF full label="Título"><input style={S.inp} placeholder="Nombre corto..." value={fData.tit||""} onChange={e=>setFData(f=>({...f,tit:e.target.value}))}/></FF>
+              <FF full label="Descriptor"><textarea style={S.ta} rows={2} value={fData.desc||""} onChange={e=>setFData(f=>({...f,desc:e.target.value}))}/></FF>
+              <FF label="Plataforma NIS"><select style={S.sel} value={fData.nis||""} onChange={e=>setFData(f=>({...f,nis:e.target.value}))}><option value="">Selecciona...</option>{["Nutrición","Inocuidad","Salud","Múltiple","Por definir"].map(v=><option key={v}>{v}</option>)}</select></FF>
+              <FF label="Negocio líder"><select style={S.sel} value={fData.neg||""} onChange={e=>setFData(f=>({...f,neg:e.target.value}))}><option value="">Selecciona...</option>{["Alura","AFA","Premex","Okuo","Science Hub","Iluma","Premex Allius","Premex Ecuador"].map(v=><option key={v}>{v}</option>)}</select></FF>
+              <Div/><FS label="Valor estratégico"/>
+              <FF full label="Qué perdemos si no lo hacemos"><textarea style={S.ta} rows={2} value={fData.pierde||""} onChange={e=>setFData(f=>({...f,pierde:e.target.value}))}/></FF>
+              <FF full label="Qué ganamos si lo hacemos"><textarea style={S.ta} rows={2} value={fData.gana||""} onChange={e=>setFData(f=>({...f,gana:e.target.value}))}/></FF>
+              <div style={{gridColumn:"1/-1",border:"1px solid #5DCAA5",borderRadius:8,padding:"10px 13px",background:"#E1F5EE"}}>
+                <div style={{fontSize:10,fontWeight:700,color:"#085041",textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:5}}>Este proyecto es ganador si...</div>
+                <textarea style={{...S.ta,border:"1px solid #5DCAA5",color:"#04342C"}} rows={2} value={fData.ganador||""} onChange={e=>setFData(f=>({...f,ganador:e.target.value}))}/>
+              </div>
+              <Div/><FS label="Hipótesis de aprendizaje"/>
+              <FF full label="Si hacemos..."><input style={S.inp} value={fData.si||""} onChange={e=>setFData(f=>({...f,si:e.target.value}))}/></FF>
+              <FF full label="Entonces esperamos..."><input style={S.inp} value={fData.ent||""} onChange={e=>setFData(f=>({...f,ent:e.target.value}))}/></FF>
+              <FF full label="Lo validamos con..."><input style={S.inp} value={fData.val||""} onChange={e=>setFData(f=>({...f,val:e.target.value}))}/></FF>
+              <Div/><FS label="Personas clave"/>
+              <FF label="Responsable"><input style={S.inp} value={fData.resp||""} onChange={e=>setFData(f=>({...f,resp:e.target.value}))}/></FF>
+              <FF label="Líder técnico"><input style={{...S.inp,borderStyle:fData.tec?"solid":"dashed",background:fData.tec?"#fff":"#F7F6F2"}} value={fData.tec||""} onChange={e=>setFData(f=>({...f,tec:e.target.value}))}/></FF>
+              <FF label="Líder comercial"><input style={{...S.inp,borderStyle:fData.com?"solid":"dashed",background:fData.com?"#fff":"#F7F6F2"}} value={fData.com||""} onChange={e=>setFData(f=>({...f,com:e.target.value}))}/></FF>
+              <FF label={<>Ecosistema <OB/></>}><input style={S.inp} value={fData.eco||""} onChange={e=>setFData(f=>({...f,eco:e.target.value}))}/></FF>
+              <Div/><FS label="Seguimiento y decisiones"/>
+              <div style={{gridColumn:"1/-1",display:"flex",flexDirection:"column",gap:5}}>
+                <span style={{fontSize:10,fontWeight:700,color:"#A8A8A4",textTransform:"uppercase",letterSpacing:"0.06em"}}>Hitos y próximos pasos</span>
+                {(fData.hitos||[{done:false,txt:"",date:""}]).map((h,i)=>(
+                  <div key={i} style={{display:"flex",gap:5,alignItems:"center"}}>
+                    <input type="checkbox" checked={h.done} onChange={e=>{const hs=[...(fData.hitos||[])];hs[i]={...hs[i],done:e.target.checked};setFData(f=>({...f,hitos:hs}));}} style={{width:14,height:14,cursor:"pointer",flexShrink:0,accentColor:"#1D9E75"}}/>
+                    <input className="ht" value={h.txt||""} onChange={e=>{const hs=[...(fData.hitos||[])];hs[i]={...hs[i],txt:e.target.value};setFData(f=>({...f,hitos:hs}));}}/>
+                    <input type="date" className="hd" value={h.date||""} onChange={e=>{const hs=[...(fData.hitos||[])];hs[i]={...hs[i],date:e.target.value};setFData(f=>({...f,hitos:hs}));}}/>
+                  </div>
+                ))}
+                <button style={{fontFamily:"inherit",fontSize:11,color:"#A8A8A4",background:"none",border:"1px dashed rgba(0,0,0,0.13)",borderRadius:8,padding:5,cursor:"pointer"}} onClick={()=>setFData(f=>({...f,hitos:[...(f.hitos||[]),{done:false,txt:"",date:""}]}))}>+ Agregar hito</button>
+              </div>
+              <FF label="Decisión de gobernanza"><select style={S.sel} value={fData.dec||""} onChange={e=>setFData(f=>({...f,dec:e.target.value}))}><option value="">Pendiente</option>{["Avanzar","Revisar condiciones","Explorar más","Pausar"].map(v=><option key={v}>{v}</option>)}</select></FF>
+              <FF label={<>Próxima revisión <OB/></>}><input type="date" style={S.inp} value={fData.rev||""} onChange={e=>setFData(f=>({...f,rev:e.target.value}))}/></FF>
+              <FF full label={<>Notas y contexto <OB/></>}><textarea style={S.ta} rows={2} value={fData.notas||""} onChange={e=>setFData(f=>({...f,notas:e.target.value}))}/></FF>
+            </div>
+            <div style={{borderTop:"1px solid rgba(0,0,0,0.07)",padding:"10px 18px",display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:7}}>
+              <div style={{display:"flex",alignItems:"center",gap:7,fontSize:11,color:"#6B6B67"}}><span>{pct()}% completa</span><div className="pb" style={{width:64}}><div className="pf" style={{width:`${pct()}%`}}></div></div></div>
+              <div style={{display:"flex",gap:7,alignItems:"center"}}>
+                {saved&&<span style={{fontSize:11,color:"#1D9E75"}}>✓ Guardado</span>}
+                <button style={S.btn(false)} onClick={()=>loadF("")}>Nueva ficha</button>
+                <button style={S.btn(true)} onClick={guardar}>Guardar ficha</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {view==="emerging" && (
+        <div>
+          <div style={{marginBottom:18,display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:10}}>
+            <div style={{fontSize:13,color:"#6B6B67",lineHeight:1.7,maxWidth:620}}>Espacio para documentar ideas, conversaciones e iniciativas que van surgiendo y no queremos que se pierdan.</div>
+            <button style={S.btn(true)} onClick={()=>setNewIssue(true)}>+ Nuevo issue</button>
+          </div>
+          {newIssue&&(
+            <div style={{background:"#fff",border:"1px solid rgba(0,0,0,0.13)",borderRadius:14,padding:"18px 20px",marginBottom:16}}>
+              <div style={{fontSize:13,fontWeight:700,marginBottom:14}}>Nuevo emerging issue</div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:10}}>
+                <div style={{gridColumn:"1/-1",display:"flex",flexDirection:"column",gap:3}}><span style={{fontSize:10,fontWeight:700,color:"#A8A8A4",textTransform:"uppercase",letterSpacing:"0.06em"}}>Título</span><input style={S.inp} placeholder="Nombre del issue..." value={niData.titulo} onChange={e=>setNiData(d=>({...d,titulo:e.target.value}))}/></div>
+                <div style={{display:"flex",flexDirection:"column",gap:3}}><span style={{fontSize:10,fontWeight:700,color:"#A8A8A4",textTransform:"uppercase",letterSpacing:"0.06em"}}>Negocio</span><select style={S.sel} value={niData.negocio} onChange={e=>setNiData(d=>({...d,negocio:e.target.value}))}>{["Múltiple","Alura","AFA","Premex","Okuo","Science Hub","Iluma","Premex Allius","Premex Ecuador"].map(v=><option key={v}>{v}</option>)}</select></div>
+                <div style={{gridColumn:"1/-1",display:"flex",flexDirection:"column",gap:3}}><span style={{fontSize:10,fontWeight:700,color:"#A8A8A4",textTransform:"uppercase",letterSpacing:"0.06em"}}>Descripción</span><textarea style={S.ta} rows={3} placeholder="Contexto, conversación o idea..." value={niData.desc} onChange={e=>setNiData(d=>({...d,desc:e.target.value}))}/></div>
+                <div style={{gridColumn:"1/-1",display:"flex",flexDirection:"column",gap:3}}><span style={{fontSize:10,fontWeight:700,color:"#A8A8A4",textTransform:"uppercase",letterSpacing:"0.06em"}}>Pregunta abierta <OB/></span><input style={S.inp} placeholder="¿Qué pregunta queda sin responder?" value={niData.pregunta} onChange={e=>setNiData(d=>({...d,pregunta:e.target.value}))}/></div>
+              </div>
+              <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}>
+                <button style={S.btn(false)} onClick={()=>{setNewIssue(false);setNiData({titulo:"",negocio:"Múltiple",desc:"",pregunta:""});}}>Cancelar</button>
+                <button style={S.btn(true)} onClick={addIssue}>Guardar issue</button>
+              </div>
+            </div>
+          )}
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            {issues.map(iss=>{ const exp=expIssue===iss.id; return(
+              <div key={iss.id} style={{background:"#fff",border:"1px solid rgba(0,0,0,0.07)",borderRadius:14,overflow:"hidden",cursor:"pointer"}} onClick={()=>setExpIssue(exp?null:iss.id)}>
+                <div style={{padding:"14px 18px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:12}}>
+                  <div style={{flex:1,minWidth:0}}>
+                    <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}><div style={{width:8,height:8,borderRadius:"50%",background:"#d97706",flexShrink:0}}></div><span style={{fontSize:13,fontWeight:700}}>{iss.titulo}</span></div>
+                    <div style={{display:"flex",gap:6}}><span style={S.tag("neg")}>{iss.negocio}</span><span style={{fontSize:10,color:"#A8A8A4"}}>{iss.fecha}</span></div>
+                  </div>
+                  <div style={{fontSize:14,color:"#A8A8A4",transition:"transform 0.2s",transform:exp?"rotate(180deg)":"none"}}>▾</div>
+                </div>
+                {exp&&<div style={{borderTop:"1px solid rgba(0,0,0,0.07)",padding:"14px 18px",background:"#F7F6F2"}} onClick={e=>e.stopPropagation()}>
+                  <p style={{fontSize:12,color:"#444441",lineHeight:1.8,marginBottom:12}}>{iss.desc}</p>
+                  {iss.pregunta&&<div style={{background:"#FAEEDA",border:"1px solid #F0C87A",borderRadius:8,padding:"10px 13px"}}>
+                    <div style={{fontSize:10,fontWeight:700,color:"#633806",textTransform:"uppercase",letterSpacing:"0.07em",marginBottom:4}}>Pregunta abierta</div>
+                    <p style={{fontSize:12,color:"#633806",lineHeight:1.6,margin:0}}>{iss.pregunta}</p>
+                  </div>}
+                </div>}
+              </div>
+            );})}
+          </div>
+        </div>
+      )}
+
+      </div>
+
+      {modal&&(()=>{
+        const base=PROJECTS.find(x=>x.id===modal); if(!base) return null;
+        const p=gm(base),est=ge(base.titulo),col=EC[est]||"#888",sc=scores[base.titulo],dec=sc!=null?gd(sc):null,vals=scores[base.titulo+"_v"]||scores[base.titulo+"_vals"]||[];
+        return(
+          <div className="ov" onClick={e=>{if(e.target.className==="ov")setModal(null);}}>
+            <div className="ob">
+              <div style={{padding:"16px 22px",borderBottom:"1px solid rgba(0,0,0,0.07)",display:"flex",justifyContent:"space-between",alignItems:"center",position:"sticky",top:0,background:"#fff",zIndex:10}}>
+                <span style={{fontSize:15,fontWeight:700}}>{p.titulo}</span>
+                <button style={{fontSize:22,fontWeight:300,background:"none",border:"none",cursor:"pointer",color:"#6B6B67",lineHeight:1,padding:"2px 7px"}} onClick={()=>setModal(null)}>×</button>
+              </div>
+              <div style={{padding:"18px 22px"}}>
+                <div style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:"#6B6B67",marginBottom:10}}><span style={{width:6,height:6,borderRadius:"50%",background:col,display:"inline-block"}}></span>{est}</div>
+                <p style={{fontSize:12,color:"#6B6B67",lineHeight:1.7,marginBottom:10}}>{p.desc}</p>
+                <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:12}}><span style={S.tag(NIS_KEY[p.nis]||"M")}>{p.nis}</span><span style={S.tag("neg")}>{p.negocio}</span></div>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}>
+                  <div><div style={{fontSize:9,color:"#A8A8A4",textTransform:"uppercase"}}>Líder comercial</div><div style={{fontSize:13,fontWeight:700,marginTop:2}}>{p.lidComercial||"—"}</div></div>
+                  <div><div style={{fontSize:9,color:"#A8A8A4",textTransform:"uppercase"}}>Líder técnico</div><div style={{fontSize:13,fontWeight:700,marginTop:2}}>{p.lidTecnico||"—"}</div></div>
+                </div>
+                {p.eco&&<p style={{fontSize:11,color:"#A8A8A4",fontStyle:"italic",marginBottom:4}}>Ecosistema: {p.eco}</p>}
+                <div style={{marginTop:14,paddingTop:14,borderTop:"1px solid rgba(0,0,0,0.07)"}}>
+                  {dec?(<><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}><span style={{fontSize:11,fontWeight:700,color:"#6B6B67",textTransform:"uppercase"}}>Calificación</span><div style={{display:"flex",alignItems:"center",gap:7}}><span style={{fontSize:22,fontWeight:300,color:DC[dec]}}>{sc.toFixed(1)}</span><span style={S.badge(dec)}>{dec}</span></div></div>{vals.map((v,i)=><div key={i} style={{display:"flex",alignItems:"center",gap:10,marginBottom:6}}><span style={{fontSize:11,color:"#6B6B67",width:145,flexShrink:0}}>{BL[i]}</span><div className="bo"><div className="bi" style={{width:`${Math.round(v/5*100)}%`,background:bc(v)}}></div></div><span style={{fontSize:11,fontWeight:600,minWidth:28,textAlign:"right"}}>{v}/5</span></div>)}</>):(<div style={{fontSize:12,color:"#A8A8A4"}}>Sin calificación. <button className="bl" onClick={()=>{setModal(null);setView("matriz");setMProj(base.titulo);}}>Evaluar →</button></div>)}
+                </div>
+                <div style={{marginTop:14,paddingTop:14,borderTop:"1px solid rgba(0,0,0,0.07)",display:"flex",gap:7}}>
+                  <button style={S.btn(true)} onClick={()=>{setModal(null);setView("ficha");loadF(base.titulo);}}>Abrir ficha →</button>
+                  <button style={S.btn(false)} onClick={()=>{setModal(null);setView("matriz");setMProj(base.titulo);}}>Evaluar →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+    </div>
+  );
+}
+
+function OtraEdit({desc, onSave, onCancel}) {
+  const [val, setVal] = useState(desc);
+  return (
+    <div style={{display:"flex",flexDirection:"column",gap:5}}>
+      <textarea style={{fontFamily:"inherit",fontSize:11,padding:"5px 8px",border:"1px solid rgba(0,0,0,0.2)",borderRadius:8,background:"#fff",color:"#1A1A18",outline:"none",width:"100%",resize:"none",lineHeight:1.5,minHeight:52}} value={val} autoFocus onChange={e=>setVal(e.target.value)}/>
+      <div style={{display:"flex",gap:5}}>
+        <button style={{fontFamily:"inherit",fontSize:11,fontWeight:500,padding:"3px 10px",borderRadius:6,border:"none",background:"#1A1A18",color:"#fff",cursor:"pointer"}} onClick={()=>onSave(val)}>Guardar</button>
+        <button style={{fontFamily:"inherit",fontSize:11,padding:"3px 10px",borderRadius:6,border:"1px solid rgba(0,0,0,0.13)",background:"transparent",cursor:"pointer"}} onClick={onCancel}>Cancelar</button>
+      </div>
+    </div>
+  );
+}
